@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Leader.kz — Әйелдер бас киімі (Enhanced)</title>
+  <meta name="description" content="Стильді және ыңғайлы бас киімдер — Kaspi/Halyk арқылы төлем, WhatsApp арқылы тапсырыс.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#ff6b9d;--accent-2:#7c3aed;--muted:rgba(230,238,248,0.75);--bg-1:#081025;--bg-2:#0f1724;--card:#071429;--glass:rgba(255,255,255,0.04);--glass-2:rgba(255,255,255,0.02);--glass-border:rgba(255,255,255,0.06);--shadow:0 10px 40px rgba(2,6,23,0.6)}
+    *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;color:#eaf3ff;background:radial-gradient(1200px 500px at 10% 10%, rgba(124,58,237,0.12), transparent), linear-gradient(180deg,var(--bg-1),var(--bg-2));-webkit-font-smoothing:antialiased;line-height:1.4;overflow-x:hidden;padding:18px}
+    /* ribbons + particles layer */
+    .ui-layer{position:fixed;inset:0;pointer-events:none;z-index:0}
+    .ribbons{position:absolute;inset:0}
+    .ribbon{position:absolute;width:160%;height:45vh;left:-30%;top:6%;background:linear-gradient(90deg,var(--accent),var(--accent-2));filter:blur(40px);opacity:0.12;transform:rotate(-12deg);animation:slide 14s linear infinite}
+    .ribbon.r2{top:52%;transform:rotate(6deg);opacity:0.08;animation-duration:18s}
+    @keyframes slide{0%{transform:translateX(-10%) rotate(-12deg)}50%{transform:translateX(10%) rotate(-12deg)}100%{transform:translateX(-10%) rotate(-12deg)}}
+    /* particle canvas sits above ribbons */
+    #particleCanvas{position:absolute;inset:0;z-index:1}
+
+    .container{max-width:1200px;margin:0 auto;position:relative;z-index:2}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 6px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(124,58,237,0.12), inset 0 -6px 18px rgba(0,0,0,0.35)}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    h1{font-size:20px;letter-spacing:0.4px}
+    .sub{font-size:13px;color:var(--muted)}
+
+    nav{display:flex;gap:8px}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px;transition:all .18s}
+    nav a:hover{background:var(--glass);transform:translateY(-4px);box-shadow:var(--shadow)}
+
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;margin-top:18px;align-items:center}
+    .hero-left{padding:26px;background:linear-gradient(180deg,var(--glass),transparent);border-radius:18px;backdrop-filter:blur(8px);box-shadow:var(--shadow);border:1px solid var(--glass-border)}
+    .hero-left h2{font-size:22px;margin-bottom:6px}
+    .hero-left p{opacity:0.95}
+
+    .typewriter{color:var(--muted);font-weight:600;margin-top:8px}
+
+    .cta{display:flex;gap:12px;margin-top:12px}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:10px 16px;border-radius:14px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:0;box-shadow:0 12px 36px rgba(124,58,237,0.18);transition:transform .18s, box-shadow .18s}
+    .btn.secondary{background:transparent;border:1px solid var(--glass-border);color:var(--muted);box-shadow:none}
+    .btn:active{transform:translateY(1px)}
+    .btn:hover{transform:translateY(-6px)}
+
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .controls input,.controls select{padding:10px;border-radius:12px;border:0;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent);color:inherit;min-width:160px}
+
+    /* 3D preview + interactive effects */
+    .scene{perspective:1400px}
+    .card-3d{width:100%;height:360px;border-radius:18px;background:linear-gradient(180deg,#081826,#06111a);display:flex;align-items:center;justify-content:center;position:relative;transform-style:preserve-3d;transition:transform .45s;box-shadow:0 30px 80px rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.03)}
+    .card-3d:hover{transform:rotateY(-8deg) rotateX(6deg) translateY(-8px)}
+    .product-img{width:260px;height:260px;border-radius:20px;overflow:hidden;transform:translateZ(70px) rotateZ(-6deg);box-shadow:0 30px 80px rgba(2,6,23,0.6);transition:transform .6s}
+    .product-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+    .product-img:hover img{transform:scale(1.06) rotate(-1deg)}
+    .floating-badge{position:absolute;left:18px;top:14px;padding:10px 12px;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent-2));transform:translateZ(110px);box-shadow:0 8px 30px rgba(124,58,237,0.14)}
+
+    /* products grid with nicer hover microinteractions */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:20px}
+    .product{position:relative;background:linear-gradient(180deg,var(--glass-2),transparent);padding:14px;border-radius:14px;box-shadow:0 10px 36px rgba(2,6,23,0.6);transition:transform .22s,box-shadow .22s,border-color .2s;border:1px solid rgba(255,255,255,0.02);overflow:visible}
+    .product:hover{transform:translateY(-10px);box-shadow:0 22px 64px rgba(2,6,23,0.75);border-color:rgba(124,58,237,0.12)}
+    .product img{width:100%;height:160px;object-fit:cover;border-radius:10px;transition:transform .35s}
+    .product .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .price{font-weight:800}
+    .add{background:transparent;border:0;padding:8px 12px;border-radius:10px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--accent),#ff8bb3)}
+
+    /* quick actions (wishlist/quickview) */
+    .quick-actions{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+    .qa-btn{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:transform .15s}
+    .qa-btn:hover{transform:translateY(-6px)}
+    .heart.favorite{background:linear-gradient(90deg,#ff8bb3,#ff6b9d);color:#081025}
+
+    /* cart + drawer */
+    .cart-btn{position:fixed;right:22px;bottom:22px;background:linear-gradient(90deg,var(--accent),#ff8bb3);color:#081025;padding:12px 16px;border-radius:999px;box-shadow:0 18px 46px rgba(124,58,237,0.22);display:flex;gap:12px;align-items:center;font-weight:700;z-index:6}
+    .drawer{position:fixed;right:0;top:0;height:100vh;width:380px;transform:translateX(112%);transition:transform .28s;background:linear-gradient(180deg,#071026,#081028);padding:20px;box-shadow:-30px 0 60px rgba(0,0,0,0.6);z-index:7;border-left:1px solid rgba(255,255,255,0.03)}
+    .drawer.open{transform:translateX(0)}
+
+    /* quick view modal */
+    #quickView{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;z-index:40}
+    #quickView .panel{width:min(950px,92%);background:linear-gradient(180deg,#071026,#0b1622);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+
+    footer{margin-top:34px;padding:20px;border-top:1px dashed rgba(255,255,255,0.03);display:flex;justify-content:space-between;align-items:center;z-index:2}
+
+    /* subtle entrance animations */
+    .fade-in{opacity:0;transform:translateY(8px);animation:fadeIn .7s forwards ease}
+    .fade-in.delay-1{animation-delay:.06s}.delay-2{animation-delay:.12s}.delay-3{animation-delay:.18s}
+    @keyframes fadeIn{to{opacity:1;transform:none}}
+
+    /* accessibility focus */
+    :focus{outline:2px dashed rgba(124,58,237,0.28);outline-offset:3px}
+    .muted{color:var(--muted)}
+
+    /* responsive tweaks */
+    @media(max-width:980px){.hero{grid-template-columns:1fr}.hero-right{order:-1}.drawer{width:100vw}.product img{height:140px}}
+
+  .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px;margin-right:10px;}
+.cart-item{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:8px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);}
+</style>
+</head>
+<body>
+  <div class="ui-layer" aria-hidden="true">
+    <div class="ribbons"><div class="ribbon"></div><div class="ribbon r2"></div></div>
+    <canvas id="particleCanvas"></canvas>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop&crop=faces" alt="logo"></div>
+        <div>
+          <h1>Leader.kz</h1>
+          <div class="sub">Әйелдер бас киімі — WhatsApp: <a href="https://wa.me/87758697933" style="color:inherit;text-decoration:underline">+7 775 869 7933</a></div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="collections.html" class="fade-in delay-1" data-mini="collections">Коллекциялар</a>
+        <a href="about.html" class="fade-in delay-2" data-mini="about">Біз туралы</a>
+        <a href="contacts.html" class="fade-in delay-3" data-mini="contacts">Байланыс</a>
+      </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="home">
+      <div class="hero-left fade-in">
+        <h2 id="home">Стильді, әдемі және ыңғайлы бас киімдер</h2>
+        <p>Біз нарықта <strong>5 жылдан бері</strong> табысты қызмет етіп келеміз және тек сенімді өндірушілерден алынған люкс сападағы өнімдерді ұсынамыз.</p>
+
+        <div class="typewriter" id="typewriter">Таңдаңыз: жылы, жеңіл, немесе кешкі — бәрі бар.</div>
+
+        <div class="cta">
+          <a class="btn" href="#collections">Тауарлар</a>
+          <a class="btn secondary" href="https://wa.me/87758697933" target="_blank">WhatsApp арқылы тапсырыс</a>
+        </div>
+
+        <div class="controls" style="margin-top:14px">
+          <input id="qSearch" placeholder="Іздеу — атауы немесе сипаттамасы" aria-label="Іздеу">
+          <select id="categoryFilter"><option value="all">Барлығы</option><option value="winter">Қыстық</option><option value="summer">Жаздық</option><option value="evening">Кешкі</option></select>
+          <select id="sizeFilter"><option value="all">Өлшем: Барлығы</option><option value="s">S</option><option value="m">M</option><option value="l">L</option></select>
+        </div>
+
+      </div>
+
+      <aside class="hero-right fade-in">
+        <div class="scene">
+          <div class="card-3d" id="previewCard">
+            <div class="floating-badge" id="badge">Жаңа</div>
+            <div class="product-img" id="previewWrap">
+              <img id="previewImg" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThb1VQ-d8cmAhquyu1zzWweQNTW3sxXY5DHg&s" alt="product">
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+          <input id="bgUrl" placeholder="Өнім суретінің URL-ін қойып ENTER басыңыз" style="flex:1;padding:10px;border-radius:12px;border:0;background:var(--glass);color:inherit">
+          <button class="btn" id="applyImg">Қосу</button>
+        </div>
+      </aside>
+    </section>
+
+    <section id="collections">
+      <div class="grid" id="productsGrid" aria-live="polite"></div>
+    </section>
+
+    <button class="cart-btn" id="openCart" type="button">👜 Себет (<span id="cartCount">0</span>)</button>
+
+    <aside class="drawer" id="cartDrawer" aria-hidden="true">
+<button id="closeCart" style="position:absolute;right:14px;top:14px;background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer">✖</button>
+      <h3>Себет</h3>
+      <div id="cartItems" style="margin-top:12px"></div>
+      <div style="margin-top:14px">
+        <div class="muted">Жалпы:</div>
+        <div style="font-size:18px;font-weight:700" id="cartTotal">0 ₸</div>
+      </div>
+      <div style="margin-top:12px">
+        <button id="checkoutBtn" class="add" style="width:100%;border-radius:10px">Тапсырыс беру</button>
+      </div>
+      <div id="checkoutArea" style="margin-top:12px;color:var(--muted)"></div>
+    </aside>
+
+    <div id="quickView" aria-hidden="true">
+      <div class="panel" role="dialog" aria-modal="true">
+        <button id="closeQuick" style="float:right;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer">✖</button>
+        <div id="quickContent" style="display:grid;grid-template-columns:320px 1fr;gap:12px;align-items:start"></div>
+      </div>
+    </div>
+
+    <footer id="contacts">
+      <div>
+        <strong>Leader.kz</strong><br>
+        WhatsApp: <a href="https://wa.me/87758697933" style="color:inherit;text-decoration:underline">+7 775 869 7933</a><br>
+        Төлем: Kaspi, Halyk Bank — карта/аудару арқылы.
+      </div>
+      <div class="muted">Жасады: Жұмабек Н.</div>
+    </footer>
+  </div>
+
+  <script>
+    /* ---------- Data (kept same) ---------- */
+    const PRODUCTS = [
+      {id:1,name:'Қыстық бас киім - Жылы',category:'winter',price:6500,size:['m','l'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThb1VQ-d8cmAhquyu1zzWweQNTW3sxXY5DHg&s'},
+      {id:2,name:'Жаздық жеңіл орамал',category:'summer',price:4200,size:['s','m'],img:'https://img.joomcdn.net/1117cf6334f46829e9179273273323573af4538e_original.jpeg'},
+      {id:3,name:'Кешкі стильді бас киім',category:'evening',price:9800,size:['s','m','l'],img:'https://cdn-sh1.vigbo.com/shops/1208/products/22554051/images/preview-b0d7e0555f6288c5c91f22828bd8dfca.jpg?version=1'},
+      {id:4,name:'Бередка (Beretka)',category:'winter',price:5500,size:['s','m','l'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREmPjh9PHfBk4bdKGkbroP0j-ggxErOnpSAA&s'},
+      {id:5,name:'Пилотка',category:'summer',price:4500,size:['s','m'],img:'https://news.store.rambler.ru/img/b608b41b2f3b8ca20144f75e2eaf5b7e?img-format=auto&img-1-resize=height:400,fit:max&img-2-filter=sharpen'},
+      {id:6,name:'Шарф (әйелдерге)',category:'winter',price:3800,size:['m','l'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBojp7Gea19buaxvl9v1DRqaTxRWvsuhBJmA&s'},
+      {id:7,name:'Капор с кепкой',category:'winter',price:8200,size:['m','l'],img:'https://basket-16.wbbasket.ru/vol2466/part246692/246692807/images/c516x688/1.webp'},
+      {id:8,name:'Қалпақ',category:'evening',price:9100,size:['s','m','l'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCNrU7h6ZmoZfaIgalLEzv_cToiEgFLxmXJQ&s'},
+      {id:9,name:'Копор (капор)',category:'winter',price:7600,size:['m'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwZlWq3vH0eh0p1Vk8YIu_CIuqGkOt4h41Kg&s'},
+      {id:10,name:'Ушашка',category:'winter',price:5600,size:['s','m','l'],img:'https://basket-12.wbbasket.ru/vol1765/part176550/176550651/images/c516x688/1.webp'},
+      {id:11,name:'панама',category:'summer',price:4900,size:['m','l'],img:'https://basket-03.wbbasket.ru/vol398/part39836/39836118/images/big/1.webp'},
+      {id:12,name:'Шляпа',category:'evening',price:10500,size:['s','m'],img:'https://static.lichi.com/product/47094/662d98c8e421eefa2adf5a76d098d78b.jpg?v=0_47094.0'},
+      {id:13,name:'Kangol беред',category:'winter',price:8800,size:['m','l'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxZnlOnf4dtRS-JmRbn4j00_sSdjU3Lr8_oA&s'},
+      {id:14,name:'Зимная кепка',category:'summer',price:3600,size:['s','m','l'],img:'https://basket-12.wbbasket.ru/vol1814/part181478/181478131/images/big/1.webp'},
+      {id:15,name:'Бейсболка',category:'evening',price:9600,size:['m','l'],img:'https://static.markformelle.kz/site/master/catalog/543868/desktop/card/6633630.webp'},
+      {id:16,name:'Шарф Louis Vuitton',category:'winter',price:7200,size:['s','m','l'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnSOMblW-UYTE9_WIeJfGnnHbKGwu7IpbSpA&s'},
+      {id:17,name:'Платок',category:'summer',price:4100,size:['s','m'],img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTCHO4t-od0dxO21w_-BfQJ2pYxbHbDC7wCA&s'}
+    ];
+
+    /* ---------- DOM refs ---------- */
+    const grid = document.getElementById('productsGrid');
+    const cat = document.getElementById('categoryFilter');
+    const size = document.getElementById('sizeFilter');
+    const search = document.getElementById('qSearch');
+    const openCartBtn = document.getElementById('openCart');
+    const drawer = document.getElementById('cartDrawer');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartCount = document.getElementById('cartCount');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const checkoutArea = document.getElementById('checkoutArea');
+    const previewImg = document.getElementById('previewImg');
+    const bgUrl = document.getElementById('bgUrl');
+    const applyImg = document.getElementById('applyImg');
+    const badge = document.getElementById('badge');
+    const quickView = document.getElementById('quickView');
+    const quickContent = document.getElementById('quickContent');
+    const closeQuick = document.getElementById('closeQuick');
+
+    /* Zoom overlay (kept) */
+    const zoomOverlay = document.createElement("div");
+    zoomOverlay.id = "imgZoomOverlay";
+    zoomOverlay.style = `position:fixed;inset:0;background:rgba(0,0,0,0.75);display:none;justify-content:center;align-items:center;z-index:9999;cursor: zoom-out;`;
+    zoomOverlay.innerHTML = `<img id="zoomImg" style="max-width:90%; max-height:90%; border-radius:12px; box-shadow:0 0 40px rgba(0,0,0,0.6)">`;
+    document.body.appendChild(zoomOverlay);
+    const zoomImg = document.getElementById("zoomImg");
+    document.addEventListener("click", function(e){ if(e.target.tagName === "IMG" && e.target.closest(".product")){ zoomImg.src = e.target.src; zoomOverlay.style.display = "flex"; } });
+    zoomOverlay.addEventListener("click", function(){ zoomOverlay.style.display = "none"; });
+
+    /* ---------- Cart state ---------- */
+    let CART = JSON.parse(localStorage.getItem('leader_cart') || '{}');
+    let WISHLIST = JSON.parse(localStorage.getItem('leader_wishlist') || '[]');
+
+    /* ---------- Render products (with quick actions) ---------- */
+    function renderProducts(){
+      const q = (search.value || '').trim().toLowerCase();
+      grid.innerHTML = '';
+      const filtered = PRODUCTS.filter(p=>{ if(cat.value !== 'all' && p.category !== cat.value) return false; if(size.value !== 'all' && !p.size.includes(size.value)) return false; if(q && !p.name.toLowerCase().includes(q)) return false; return true; });
+      filtered.forEach((p,i)=>{
+        const article = document.createElement('article');
+        article.className = 'product fade-in delay-'+((i%3)+1);
+        const heartClass = WISHLIST.includes(p.id) ? 'heart favorite' : 'heart';
+        article.innerHTML = `
+          <div class="quick-actions">
+            <button class="qa-btn ${heartClass}" data-wish="${p.id}" title="Арнайы">❤</button>
+            <button class="qa-btn" data-quick="${p.id}" title="Быстрый просмотр">🔍</button>
+          </div>
+          <img src="${p.img}" alt="${escapeHtml(p.name)}">
+          <h3 style="margin-top:8px;margin-bottom:6px;color:inherit">${escapeHtml(p.name)}</h3>
+          <div class="meta"><div style="opacity:0.85">Өлшем: ${p.size.join(', ')}</div><div class="price">${p.price} ₸</div></div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <select data-prod-id="${p.id}">${p.size.map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
+            <button class="add" data-prod-id="${p.id}">Себетке қосу</button>
+          </div>
+        `;
+        grid.appendChild(article);
+      });
+      grid.querySelectorAll('.add').forEach(b => b.addEventListener('click', addToCart));
+      grid.querySelectorAll('[data-wish]').forEach(b=>b.addEventListener('click', toggleWish));
+      grid.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click', openQuickView));
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]; }); }
+
+    function addToCart(e){ const prodId = String(e.currentTarget.dataset.prodId); const product = PRODUCTS.find(p => String(p.id) === prodId); if(!product) return; const article = e.currentTarget.closest('.product'); const sel = article.querySelector('select[data-prod-id]'); const chosenSize = sel ? sel.value : (product.size[0] || 'm'); const key = prodId + ':' + chosenSize; if(!CART[key]) CART[key] = {id: product.id, name: product.name, price: product.price, size: chosenSize, qty: 0, img: product.img}; CART[key].qty += 1; saveCart(); renderCart(); // micro animation
+      e.currentTarget.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:280});
+    }
+
+    function saveCart(){ localStorage.setItem('leader_cart', JSON.stringify(CART)); }
+    function saveWish(){ localStorage.setItem('leader_wishlist', JSON.stringify(WISHLIST)); }
+
+    function renderCart(){ cartItemsEl.innerHTML = ''; const items = Object.values(CART); let total=0, count=0; if(items.length===0){ cartItemsEl.innerHTML = '<div style="opacity:0.7">Себет бос.</div>'; } else { items.forEach(it=>{ total += it.price * it.qty; count += it.qty; const node = document.createElement('div'); node.className = 'cart-item'; node.innerHTML = `
+            <img src="${it.img}" alt="${escapeHtml(it.name)}">
+            <div style="flex:1"><div style="font-weight:600">${escapeHtml(it.name)}</div><div style="opacity:0.8">Өлшем: ${escapeHtml(it.size)}</div></div>
+            <div style="text-align:right;min-width:120px"><div>${it.price} ₸</div><div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:6px" class="cart-controls"><button class="dec" data-key="${it.id}:${escapeHtml(it.size)}">-</button><span class="qty-badge" data-key="${it.id}:${escapeHtml(it.size)}">${it.qty}</span><button class="inc" data-key="${it.id}:${escapeHtml(it.size)}">+</button></div></div>
+          `; cartItemsEl.appendChild(node); }); }
+      cartTotalEl.textContent = total + ' ₸'; cartCount.textContent = count; }
+
+    cartItemsEl.addEventListener('click', function(e){ const incBtn = e.target.closest('.inc'); const decBtn = e.target.closest('.dec'); if(incBtn){ const key = incBtn.dataset.key; if(CART[key]){ CART[key].qty += 1; saveCart(); renderCart(); }} else if(decBtn){ const key = decBtn.dataset.key; if(CART[key]){ CART[key].qty -= 1; if(CART[key].qty <= 0) delete CART[key]; saveCart(); renderCart(); }} });
+
+    openCartBtn.addEventListener('click', ()=>{ drawer.classList.toggle('open'); drawer.setAttribute('aria-hidden', String(!drawer.classList.contains('open'))); });
+
+   checkoutBtn.addEventListener('click', () => {
+    const items = Object.values(CART || {});
+
+    if (items.length === 0) {
+        checkoutArea.textContent = 'Себет бос. Тауар қосыңыз.';
+        return;
+    }
+
+    // WhatsApp-қа жіберілетін текст жинау
+    let text = "🛍 Тапсырыс\n";
+    text += "-------------------------\n";
+
+    items.forEach(item => {
+        text += `📌 ${item.name}\n`;
+        text += `Өлшем: ${item.size}\n`;
+        text += `Баға: ${item.price} ₸\n`;
+        text += `Саны: ${item.qty}\n`;
+        text += "-------------------------\n";
+    });
+
+    const total = items.reduce((s, it) => s + it.price * it.qty, 0);
+    text += `💵 Жалпы: ${total} ₸`;
+
+    // WhatsApp нөміріңіз
+    const phone = "77758697933";
+
+    // WhatsApp URL
+    const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+
+    // WhatsApp ашу
+    window.open(waUrl, "_blank");
+});
+
+
+    /* ---------- Wishlist toggle ---------- */
+    function toggleWish(e){ const id = Number(e.currentTarget.dataset.wish); const idx = WISHLIST.indexOf(id); if(idx === -1){ WISHLIST.push(id); e.currentTarget.classList.add('favorite'); e.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:260}); } else { WISHLIST.splice(idx,1); e.currentTarget.classList.remove('favorite'); } saveWish(); }
+
+    /* ---------- Quick view ---------- */
+    function openQuickView(e){ const id = Number(e.currentTarget.dataset.quick); const p = PRODUCTS.find(x=>x.id===id); if(!p) return; quickContent.innerHTML = `
+      <div style="border-radius:8px;overflow:hidden"><img src="${p.img}" style="width:100%;height:100%;object-fit:cover;border-radius:8px"></div>
+      <div>
+        <h2 style="margin-top:6px">${escapeHtml(p.name)}</h2>
+        <div style="font-weight:700;margin-top:6px">${p.price} ₸</div>
+        <p style="opacity:0.85;margin-top:8px">Категория: ${p.category}</p>
+        <div style="margin-top:12px"><strong>Өлшемдер:</strong> ${p.size.join(', ')}</div>
+        <div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="quickAdd" data-id="${p.id}">Себетке қосу</button><button class="btn secondary" id="quickWish" data-id="${p.id}">❤</button></div>
+      </div>
+    `; quickView.style.display = 'flex'; quickView.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+      document.getElementById('quickAdd').addEventListener('click', function(){ document.querySelector(`.add[data-prod-id="${p.id}"]`).click(); closeQuickView(); });
+      document.getElementById('quickWish').addEventListener('click', function(){ if(!WISHLIST.includes(p.id)) WISHLIST.push(p.id); saveWish(); renderProducts(); });
+    }
+    function closeQuickView(){ quickView.style.display='none'; quickView.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+    closeQuick.addEventListener('click', closeQuickView);
+    quickView.addEventListener('click', (e)=>{ if(e.target===quickView) closeQuickView(); });
+
+    /* ---------- Image preview controls ---------- */
+    function isValidHttpUrl(string) { try { const url = new URL(string); return url.protocol === 'http:' || url.protocol === 'https:'; } catch (_) { return false; } }
+    function updatePreview(url){ if(!isValidHttpUrl(url)) { badge.textContent = 'Қате URL'; badge.style.background = 'linear-gradient(90deg,#ff4d4f,#ff7a7a)'; return; } previewImg.src = url; badge.textContent = 'Жаңа'; badge.style.background = 'linear-gradient(90deg,var(--accent),var(--accent-2))'; }
+    applyImg.addEventListener('click', ()=> updatePreview(bgUrl.value.trim())); bgUrl.addEventListener('keydown', e=>{ if(e.key === 'Enter') updatePreview(bgUrl.value.trim()); });
+
+    /* ---------- Keyboard shortcuts ---------- */
+    window.addEventListener('keydown', e=>{ if(e.key.toLowerCase() === 's' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA'){ e.preventDefault(); search.focus(); search.select(); } if(e.key==='w'){ // open wishlist quick
+        alert('Wishlist: ' + (WISHLIST.length ? WISHLIST.join(', ') : 'бос')); } });
+
+    /* ---------- Filters ---------- */
+    cat.addEventListener('change', renderProducts); size.addEventListener('change', renderProducts); search.addEventListener('input', debounce(renderProducts, 160));
+    function debounce(fn, wait){ let t; return function(...args){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,args), wait); }; }
+
+    /* ---------- Init ---------- */
+    renderProducts(); renderCart();
+
+    /* ---------- Small particles canvas (subtle motion attracts attention) ---------- */
+    (function(){ const canvas = document.getElementById('particleCanvas'); const ctx = canvas.getContext('2d'); let w=0,h=0,particles=[]; function resize(){ w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight; }
+      function init(){ resize(); particles = Array.from({length: Math.round((w*h)/90000)}, ()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+0.4, vx:(Math.random()-0.5)/1.5, vy:(Math.random()-0.5)/1.5, alpha:Math.random()*0.6+0.08})); }
+      function step(){ ctx.clearRect(0,0,w,h); for(const p of particles){ p.x += p.vx; p.y += p.vy; if(p.x<0) p.x=w; if(p.x>w) p.x=0; if(p.y<0) p.y=h; if(p.y>h) p.y=0; ctx.beginPath(); ctx.globalAlpha = p.alpha; ctx.fillStyle = '#ffffff'; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); } ctx.globalAlpha=1; requestAnimationFrame(step); }
+      window.addEventListener('resize', ()=>{ resize(); init(); }); init(); step(); })();
+
+    /* ---------- Confetti burst (simple) ---------- */
+    function burstConfetti(){ const c = document.createElement('canvas'); c.style.position='fixed'; c.style.inset=0; c.style.zIndex=9999; document.body.appendChild(c); const ctx = c.getContext('2d'); c.width=window.innerWidth; c.height=window.innerHeight; const pieces=[]; for(let i=0;i<80;i++){ pieces.push({x:window.innerWidth/2,y:window.innerHeight/2+20, vx:(Math.random()-0.5)*10, vy:(Math.random()-3.5)*10, r:Math.random()*6+4, color: i%2? '#ff6b9d':'#7c3aed', rot:Math.random()*360}); }
+      let t=0; function frame(){ ctx.clearRect(0,0,c.width,c.height); for(const p of pieces){ p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += 8; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=p.color; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6); ctx.restore(); } t++; if(t<120) requestAnimationFrame(frame); else c.remove(); } frame(); }
+
+    /* ---------- micro-interaction: preview card tilt by pointer (improved) ---------- */
+    const card = document.getElementById('previewCard'); let pointerDown=false, startX=0, startY=0;
+    card.addEventListener('pointerdown', (ev)=>{ pointerDown=true; startX=ev.clientX; startY=ev.clientY; card.setPointerCapture(ev.pointerId); });
+    card.addEventListener('pointermove', (ev)=>{ if(!pointerDown) return; const dx = ev.clientX - startX; const dy = ev.clientY - startY; card.style.transform = `rotateY(${ -dx / 30 }deg) rotateX(${ dy / 60 }deg) translateZ(0)`; });
+    card.addEventListener('pointerup', (ev)=>{ pointerDown=false; card.style.transform=''; try{ card.releasePointerCapture(ev.pointerId); }catch(e){} });
+
+    /* ---------- tiny typewriter effect ---------- */
+    (function(){ const el = document.getElementById('typewriter'); const texts = ['Ыңғайлы және жылы','Жеңіл және әдемі','Сәнді кешкі үлгілер']; let i=0, pos=0, dir=1; function tick(){ el.textContent = texts[i].slice(0,pos); pos += dir; if(pos>texts[i].length){ dir=-1; setTimeout(tick,700); } else if(pos===0 && dir===-1){ dir=1; i=(i+1)%texts.length; setTimeout(tick,400); } else setTimeout(tick,70); } tick(); })();
+
+    /* ---------- Page link open mini pages (kept simple) ---------- */
+    const pageOverlay = document.createElement('div'); pageOverlay.style = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);display:none;z-index:20'; document.body.appendChild(pageOverlay);
+    const miniPage = document.createElement('div'); miniPage.id='miniPage'; miniPage.style='position:fixed;right:0;top:0;height:100vh;width:380px;transform:translateX(110%);transition:transform .28s;background:linear-gradient(180deg,#071026,#0d1423);padding:22px;box-shadow:-26px 0 50px rgba(0,0,0,0.55);z-index:21;border-left:1px solid rgba(255,255,255,0.08);overflow-y:auto;border-radius:0'; document.body.appendChild(miniPage);
+    const closeMini = document.createElement('button'); closeMini.innerHTML='✖'; closeMini.style='background:transparent;border:0;color:#fff;font-size:20px;float:right;cursor:pointer'; miniPage.appendChild(closeMini);
+    const miniContent = document.createElement('div'); miniContent.style='margin-top:30px;color:#e9efff'; miniPage.appendChild(miniContent);
+    function openMiniPage(type){ let html=''; if(type==='collections'){ html=`<h2 style="font-size:22px;font-weight:700;margin-bottom:12px">Коллекциялар</h2><p style="opacity:0.9;margin-bottom:10px">Leader.kz ұсынатын барлық бас киім коллекциялары:</p><ul style="opacity:0.85;line-height:1.7;margin-left:18px"><li><strong>Қыстық коллекция</strong> — жылы және желден қорғайтын.</li><li><strong>Жаздық коллекция</strong> — жеңіл және ауа өткізгіш.</li><li><strong>Кешкі коллекция</strong> — сәнді, салтанатты стиль.</li></ul>`; }
+      if(type==='about'){ html=`<h2 style="font-size:22px;font-weight:700;margin-bottom:12px">Біз туралы</h2><p style="opacity:0.9;margin-bottom:12px">Leader.kz — 5 жылдан бері premium әйелдер бас киімдерін ұсынатын дүкен.</p><ul style="opacity:0.85;line-height:1.7;margin-left:18px"><li>✔ Жоғары сапа</li><li>✔ Жылдам жеткізу</li><li>✔ Kaspi/Halyk арқылы төлем</li><li>✔ WhatsApp-тез қолдау</li></ul>`; }
+      if(type==='contacts'){ html=`<h2 style="font-size:22px;font-weight:700;margin-bottom:12px">Байланыс</h2><p style="opacity:0.9">Сұрақ қойғыңыз келсе — біз әрқашан онлайн!</p><p style="margin-top:12px"><strong>WhatsApp:</strong> <a href="https://wa.me/87758697933" target="_blank" style="color:#ff6b9d">+7 775 869 7933</a></p><p><strong>Төлем:</strong> Kaspi / Halyk</p><p style="opacity:0.8;margin-top:10px">Жұмыс уақыты: 09:00–22:00</p>`; }
+      miniContent.innerHTML = html; pageOverlay.style.display='block'; miniPage.style.transform='translateX(0)'; }
+    closeMini.addEventListener('click', ()=>{ miniPage.style.transform='translateX(110%)'; pageOverlay.style.display='none'; }); pageOverlay.addEventListener('click', ()=>{ miniPage.style.transform='translateX(110%)'; pageOverlay.style.display='none'; });
+    document.querySelectorAll('a[data-mini]').forEach(a=>{ a.addEventListener('click', (e)=>{ e.preventDefault(); openMiniPage(a.dataset.mini); }); });
+
+    /* ---------- small reveal on scroll for product cards (attracts eye) ---------- */
+    const io = new IntersectionObserver((entries)=>{ entries.forEach(en=>{ if(en.isIntersecting) en.target.classList.add('fade-in--visible'); else {/* optional */} }); },{threshold:0.08});
+    // apply to grid items after render
+    const originalRender = renderProducts;
+    renderProducts = function(){ originalRender(); document.querySelectorAll('.product').forEach(n=>{ n.classList.remove('fade-in--visible'); io.observe(n); }); }
+    // call once more to ensure observer binds
+    renderProducts();
+
+    /* ---------- keep cart rendered after rebinds ---------- */
+    function renderCart(){ cartItemsEl.innerHTML = ''; const items = Object.values(CART); let total=0, count=0; if(items.length===0){ cartItemsEl.innerHTML = '<div style="opacity:0.7">Себет бос.</div>'; } else { items.forEach(it=>{ total += it.price * it.qty; count += it.qty; const node = document.createElement('div'); node.className = 'cart-item'; node.innerHTML = `
+            <img src="${it.img}" alt="${escapeHtml(it.name)}">
+            <div style="flex:1"><div style="font-weight:600">${escapeHtml(it.name)}</div><div style="opacity:0.8">Өлшем: ${escapeHtml(it.size)}</div></div>
+            <div style="text-align:right;min-width:120px"><div>${it.price} ₸</div><div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:6px" class="cart-controls"><button class="dec" data-key="${it.id}:${escapeHtml(it.size)}">-</button><span class="qty-badge" data-key="${it.id}:${escapeHtml(it.size)}">${it.qty}</span><button class="inc" data-key="${it.id}:${escapeHtml(it.size)}">+</button></div></div>
+          `; cartItemsEl.appendChild(node); }); }
+      cartTotalEl.textContent = total + ' ₸'; cartCount.textContent = count; }
+    // initial cart render
+    renderCart();
+
+  document.getElementById('closeCart').addEventListener('click',()=>{drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');});
+</script>
+</body>
+</html>
